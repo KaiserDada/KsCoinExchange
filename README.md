@@ -1,26 +1,39 @@
-# KsCoinExchange — 金币 ⇄ 点券 每日浮动汇率兑换插件（全版本）
+# KsCoinExchange — 金币 ⇄ 点券 每日浮动汇率兑换插件
 
-**版本** 1.0.0 · **服务端** **1.8.8 ~ 最新版（含 26.x）** 自动识别 · **Java 字节码** Java 8 · **前置** Vault（+任意经济插件）、PlayerPoints
+**版本** 1.0.0 · **服务端** **1.8.8 ~ 最新版（含 26.x）** 自动识别 · **Java 字节码** Java 8（老服务端也能跑）
 
 ---
 
-## 一、这个版本和 KsCoinExchangeX 的区别
+## 一、功能
 
-| | KsCoinExchangeX | **KsCoinExchange（本版本）** |
+- **每日浮动汇率**：1 点券 = N 金币，每天在配置的区间内随机生成一个新汇率（默认 800~1200），每天固定时间刷新。
+- **双向兑换**：金币 → 点券无手续费；点券 → 金币扣 5% 手续费（可配置）。
+- **可视化 GUI**：主菜单箱子界面 → 数字输入（铁砧或按钮，按版本自动选）→ 历史汇率箱子界面（材质随汇率高低变化，可翻页）。
+- **历史汇率查询**：保留最近 N 天的汇率记录，箱子界面翻页查看。
+- **每日限额**（可选）：限制每人每天兑换的点券/金币总量。
+- **OP 汇率管理**：调整随机区间、手动设定当日汇率、立即重随机。
+
+## 二、各版本需要安装的插件
+
+**任何版本都必须装（缺一不可）**：
+
+| 插件 | 作用 | 备注 |
 |---|---|---|
-| 支持版本 | 1.20.4+ | **1.8.8 ~ 最新版** |
-| 字节码 | Java 21 | **Java 8**（老服务端也能跑） |
-| 数字输入 | 铁砧 | **按版本自动选**：1.20.4+ 铁砧 / 1.13~1.20.3 ProtocolLib 铁砧 / 1.8.8~1.12.2 箱子菜单 |
-| ProtocolLib | 不需要 | 可选（1.13~1.20.3 想用铁砧时装） |
+| **Vault** | 金币系统的桥接层 | SpigotMC 下载 |
+| **PlayerPoints** | 点券系统 | 1.12.2 及以下需装旧版 3.2.x（新版 3.3.x 要求 1.13+） |
+| **任一经济插件** | 实际存储金币 | 推荐 EssentialsX；已有的 CMI、Craftconomy 等也行 |
 
-## 二、安装
+**按服务端版本选装**：
 
-1. 把 `KsCoinExchange-1.0.0.jar` 丢进 `plugins/`。
-2. 确认已安装：**Vault** + 一个经济插件（EssentialsX 等）、**PlayerPoints**。
-3. （可选）**ProtocolLib 5.x**：只对 1.13 ~ 1.20.3 有用，装了就能用铁砧输入；不装就用箱子菜单，功能完全一样。
-4. 重启，控制台会打印一行 `输入方式: xxx (模式 AUTO, 服务端 1.xx.x)`，告诉你当前用的是哪种输入方式。
+| 服务端版本 | 额外插件 | 结果 |
+|---|---|---|
+| 1.20.4 ~ 最新版 | 无 | 原生铁砧输入 |
+| 1.13 ~ 1.20.3 | **ProtocolLib 5.x**（可选） | 装了 = 铁砧输入；不装 = 箱子菜单（+/- 按钮调数量），功能完全一样 |
+| 1.8.8 ~ 1.12.2 | 无 | 箱子菜单（ProtocolLib 5.x 不支持这些老版本） |
 
-## 三、数字输入方式（自动识别）
+**注意**：ProtocolLib 5.4.0 在 1.20.4 上会报 `Unsupported class file major version 68` 并崩溃——这是 ProtocolLib 自带的 ByteBuddy 与新版 Java 的兼容问题，与 KsCoinExchange 无关。1.20.4+ 的服务器**不需要也不要装 ProtocolLib**，直接用原生铁砧即可；如果一定要用，请装 ProtocolLib 5.3.0 或更早版本。
+
+## 三、数字输入方式（自动识别，无需配置）
 
 | 服务端版本 | 输入方式 | 说明 |
 |---|---|---|
@@ -29,73 +42,95 @@
 | 1.13 ~ 1.20.3（没装 ProtocolLib） | **箱子菜单** | 点 +/- 按钮调数量，点确认 |
 | 1.8.8 ~ 1.12.2 | **箱子菜单** | 同上 |
 
-可以在 `config.yml` 里用 `anvil-mode` 强制指定：`AUTO`（默认）/ `NATIVE_ONLY` / `PROTOCOL_LIB` / `CHEST`。
-
-> **诚实说明**：ProtocolLib 铁砧这部分是通过反射调用 ProtocolLib，我没法在开发环境里真实发包测试。
-> 如果在你服务器上打开铁砧报错，插件会自动降级为箱子菜单并在控制台打印日志，不影响兑换功能。
-> 想稳定就用 `anvil-mode: CHEST` 或 `NATIVE_ONLY`。
+可在 `config.yml` 用 `anvil-mode` 强制指定：`AUTO`（默认）/ `NATIVE_ONLY` / `PROTOCOL_LIB` / `CHEST`。
+ProtocolLib 铁砧若初始化失败，会自动降级为箱子菜单并在控制台打印日志，不影响兑换功能。
 
 ## 四、玩法
 
-### 汇率
-- 1 点券 = N 金币，每天在 `[rate-min, rate-max]` 内随机（默认 800~1200）。
-- 每天 `daily-reset-time`（默认 04:00）刷新，历史保存在 `plugins/KsCoinExchange/rates.txt`。
+### 汇率规则
+- 每天在 `[rate-min, rate-max]` 区间内随机一个整数作为当日汇率（默认 800~1200）。
+- 每天 `daily-reset-time`（默认 04:00）刷新；玩家跨天登录或定时任务也会兜底刷新。
+- 历史汇率保存在 `plugins/KsCoinExchange/rates.txt`。
 
 ### 两个方向
+
 | 方向 | 消耗 | 获得 | 手续费 |
 |---|---|---|---|
 | 金币 → 点券 | `N × 汇率` 金币 | `N` 点券 | 无 |
-| 点券 → 金币 | `N` 点券 | `round(N × 汇率 × 95%)` 金币 | 5% |
+| 点券 → 金币 | `N` 点券 | `round(N × 汇率 × 95%)` 金币 | 5%（可配置） |
 
-### 指令
+> 玩家输入的数字统一是「想兑换的**点券数**」。
+
+### 玩家指令
+
 | 指令 | 说明 |
 |---|---|
-| `/exch` | 打开主菜单 |
-| `/exch rate` | 查看今日汇率 |
-| `/exch history` | 历史汇率（箱子，可翻页） |
-| `/exch c2p <点券数>` | 金币换点券 |
-| `/exch p2c <点券数>` | 点券换金币 |
-| `/exchadmin set <min> <max>` | 设置汇率区间（写入 config） |
-| `/exchadmin setrate <rate>` | 手动设定今日汇率 |
-| `/exchadmin reroll` | 立即重随机 |
-| `/exchadmin info` | 查看状态（含当前输入方式） |
-| `/exchadmin reload` | 重载配置 |
+| `/exch` | 打开兑换主菜单（箱子界面） |
+| `/exch rate` | 查看今日汇率和浮动区间 |
+| `/exch history` | 打开历史汇率界面（箱子，可翻页） |
+| `/exch c2p <点券数>` | 金币换点券，例如 `/exch c2p 10` |
+| `/exch p2c <点券数>` | 点券换金币，例如 `/exch p2c 10` |
+| `/exch help` | 显示帮助 |
 
-**GUI 文字**：标题和物品名加粗非斜体；lore 不加粗不斜体。
+别名：`/exchange`、`/dh`。`c2p` = coin to point，`p2c` = point to coin。
+
+### OP 指令（权限 `kscoincx.admin`）
+
+| 指令 | 说明 |
+|---|---|
+| `/exchadmin set <min> <max>` | 设置汇率随机区间，写入 config.yml，重启后保留 |
+| `/exchadmin setrate <rate>` | 直接设定今日汇率（当天不会被随机覆盖） |
+| `/exchadmin reroll` | 立即在区间内重新随机今日汇率 |
+| `/exchadmin info` | 查看汇率、区间、手续费、限额、服务端版本、当前输入方式 |
+| `/exchadmin reload` | 重载 config.yml |
+
+别名：`/exa`。
+
+**GUI 文字样式**：界面标题和物品名为加粗非斜体；lore 为非斜体不加粗。
 
 ## 五、权限
+
 | 权限 | 默认 | 说明 |
 |---|---|---|
-| `kscoincx.use` | 所有人 | 使用兑换 |
+| `kscoincx.use` | 所有人 | 使用兑换功能 |
 | `kscoincx.admin` | OP | 管理汇率 |
 
-## 六、配置
+## 六、配置文件 config.yml
+
 ```yaml
 settings:
-  rate-min: 800
-  rate-max: 1200
-  point-to-coin-fee: 0.05
-  daily-reset-time: "04:00"
-  history-days: 28
-  daily-limit-points: 0     # 0 = 不限
-  daily-limit-coins: 0      # 0 = 不限
-  anvil-mode: AUTO          # AUTO / NATIVE_ONLY / PROTOCOL_LIB / CHEST
+  rate-min: 800              # 汇率区间下限
+  rate-max: 1200             # 汇率区间上限
+  point-to-coin-fee: 0.05    # 点券→金币手续费（0.05 = 5%）
+  daily-reset-time: "04:00"  # 每日刷新时间
+  history-days: 28           # 历史汇率保留天数
+  daily-limit-points: 0      # 每人每天最多兑换点券数（0 = 不限）
+  daily-limit-coins: 0       # 每人每天最多兑换金币数（0 = 不限）
+  anvil-mode: AUTO           # AUTO / NATIVE_ONLY / PROTOCOL_LIB / CHEST
+
+messages:                    # 所有提示文本，支持 & 颜色代码
+  prefix: "&8[&6兑换&8] &r"
+  ...
 ```
 
-## 七、源码编译
+`/exchadmin set` 会把新区间直接写回 config.yml，不需要手动改文件。
 
-```
-KsCoinExchange/
-├── pom.xml
-└── src/main/java/com/kaisa/kscoinexchange/   # 23 个类
-    ├── KsCoinExchangePlugin.java   主类
-    ├── ServerVersion.java          版本识别（含 26.x 格式）
-    ├── GuiListener.java            GUI 事件 + 选输入方式
-    ├── AnvilProvider.java          输入接口
-    ├── NativeAnvilProvider.java    1.20.4+ 原生铁砧（反射）
-    ├── ProtocolLibAnvilProvider.java  1.13~1.20.3 发包铁砧（反射 ProtocolLib）
-    ├── ChestInputMenu.java         箱子菜单（低版本兜底）
-    ├── RateManager / ExchangeMath / DailyLimitTracker   纯逻辑，28 个单测
-    └── ...
-```
+## 七、常见问题
 
+**Q：铁砧界面打不开 / 没有重命名框？**
+A：插件会自动在铁砧第一格放一张纸。如果客户端有 UI mod 干扰，或 ProtocolLib 铁砧初始化失败，改用指令 `/exch c2p <数量>`，或把 `anvil-mode` 改成 `CHEST`。
+
+**Q：汇率几点刷新？**
+A：默认服务器本地时间 04:00，改 config.yml 的 `daily-reset-time`。
+
+**Q：手动设定的汇率会被每日随机覆盖吗？**
+A：不会。`/exchadmin setrate` 设定的当日汇率当天有效；`/exchadmin reroll` 可以强制覆盖。
+
+**Q：兑换失败钱会扣吗？**
+A：不会。扣款成功但加款失败时会自动退款回滚。
+
+**Q：怎么限制玩家每天兑换量？**
+A：把 `daily-limit-points` 或 `daily-limit-coins` 设成非 0 值，主菜单会显示已用额度。
+
+**Q：1.20.4+ 装了 ProtocolLib 后服务器报错？**
+A：这是 ProtocolLib 5.4.0 与新版 Java 的兼容问题（`Unsupported class file major version 68`），与本插件无关。1.20.4+ 不需要 ProtocolLib，删掉即可；如其他插件依赖它，改装 ProtocolLib 5.3.0 或更早版本。
