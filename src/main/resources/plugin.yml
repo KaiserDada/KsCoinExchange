@@ -1,0 +1,27 @@
+name: KsCoinExchange
+version: '1.0.0'
+main: com.kaisa.kscoinexchange.KsCoinExchangePlugin
+# 不写 api-version：这样 1.8.8 ~ 1.10（没有 api-version 字段）也能加载。
+# 1.13+ 的服务端看到没有 api-version 会按 legacy 模式处理，对插件无影响。
+description: 金币与点券每日浮动汇率兑换插件（1.8.8 ~ 最新版）
+author: kaisa
+softdepend: [Vault, PlayerPoints, ProtocolLib]
+load: POSTWORLD
+commands:
+  exch:
+    description: 金币点券兑换主指令
+    usage: /exch help
+    aliases: [exchange, dh]
+    permission: kscoincx.use
+  exchadmin:
+    description: 管理员指令
+    usage: /exchadmin help
+    aliases: [exa]
+    permission: kscoincx.admin
+permissions:
+  kscoincx.use:
+    description: 允许使用兑换功能
+    default: true
+  kscoincx.admin:
+    description: 允许管理汇率
+    default: op

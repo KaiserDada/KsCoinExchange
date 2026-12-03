@@ -1,0 +1,106 @@
+# ============================================================
+#  KsCoinExchange - 金币与点券每日浮动汇率兑换插件 配置文件
+# ============================================================
+
+# 汇率定义：
+#   1 点券 = rate 金币
+#   - 金币 -> 点券：消耗 rate 金币，获得 1 点券（无手续费）
+#   - 点券 -> 金币：消耗 1 点券，获得 rate * (1 - fee) 金币
+# 每天服务器日期变化时（服务器时区），会在这个区间内随机一个新汇率。
+
+settings:
+  # 汇率随机区间 [min, max]（单位：金币/点券）
+  # 每日汇率 = 在 [min, max] 之间随机取一个整数
+  rate-min: 800
+  rate-max: 1200
+
+  # 点券 -> 金币 手续费比例（0.05 = 5%）
+  point-to-coin-fee: 0.05
+
+  # 每日汇率变化的时间点（24小时制，服务器本地时间，格式 HH:mm）
+  # 到这个时间点会重新随机汇率
+  daily-reset-time: "04:00"
+
+  # 历史汇率记录保留天数（箱子 GUI 最多翻页显示这些）
+  history-days: 28
+
+  # 每日转换限额（0 = 不限制）
+  #   daily-limit-points: 每个玩家每天最多转换多少"点券"（两个方向都计入）
+  #   daily-limit-coins: 每个玩家每天最多转换多少"金币"
+  daily-limit-points: 0
+  daily-limit-coins: 0
+
+  # 数字输入方式（按服务端版本自动选择，这里可以强制覆盖）
+  #   AUTO         自动：1.20.4+ 原生铁砧；1.13~1.20.3 装了 ProtocolLib 用发包铁砧；否则箱子菜单
+  #   NATIVE_ONLY  只用原生铁砧（1.20.4+），低版本一律箱子菜单
+  #   PROTOCOL_LIB 强制 ProtocolLib 铁砧（1.13+，需装 ProtocolLib），不可用时箱子菜单
+  #   CHEST        全部用箱子菜单（最稳）
+  anvil-mode: AUTO
+
+# ============================================================
+#  提示消息（支持 & 颜色代码，前缀会自动加在这些消息前面）
+# ============================================================
+messages:
+  prefix: "&8[&6兑换&8] &r"
+  no-permission: "&c你没有权限执行这个操作。"
+  player-only: "&c该指令只有玩家才能使用。"
+  rate-info: "&e今日汇率 &7» &61 点券 = {rate} 金币 &7(点券→金币扣 {fee}% 手续费)"
+  rate-range: "&7汇率浮动区间 &8» &f{min} &7~ {max} &7金币/点券"
+  not-a-number: "&c请输入一个大于 0 的整数。"
+  amount-too-small: "&c单次最少转换 1 点券。"
+  amount-too-large: "&c单次最多只能转换 {max} 点券。"
+  amount-step: "&c请输入整数点券数量。"
+  not-enough-coins: "&c金币不足，需要 {need} 金币。"
+  not-enough-points: "&c点券不足，需要 {need} 点券。"
+  economy-not-ready: "&c经济系统未就绪（Vault / PlayerPoints 缺失），请联系管理员。"
+  transaction-failed: "&c交易失败，请稍后再试或联系管理员。"
+  daily-limit-reached: "&c你今天的兑换额度已用完（{used}/{limit} 点券），明天再来吧。"
+  daily-limit-reached-coins: "&c你今天的金币兑换额度已用完（{used}/{limit} 金币），明天再来吧。"
+  success-coin-to-point: "&a兑换成功 &7» &6{paid} 金币 &7» &b{got} 点券 &8(&71 点券 = {rate} 金币&8)"
+  success-point-to-coin: "&a兑换成功 &7» &b{paid} 点券 &7» &6{got} 金币 &8(&7汇率 {rate}，手续费 {fee}% &7= &6{feeamt} 金币&8)"
+  history-header: "&e===== 历史汇率（最近 {days} 天）&e ====="
+  history-line: "&7{date} &8» &61 点券 = {rate} 金币"
+  history-empty: "&7还没有历史汇率记录。"
+  help: |
+    &e===== KsCoinExchange 兑换指令 =====
+    &f/exch &7- 打开兑换菜单
+    &f/exch rate &7- 查看今日汇率
+    &f/exch gui &7- 打开兑换菜单（同 /exch）
+    &f/exch coin2point <点券数> &7- 金币换点券
+    &f/exch c2p <点券数> &7- 金币换点券（同上）
+    &f/exch point2coin <点券数> &7- 点券换金币
+    &f/exch p2c <点券数> &7- 点券换金币（同上）
+    &f/exch history &7- 打开历史汇率界面
+  admin-help: |
+    &e===== KsCoinExchange 管理指令 =====
+    &f/exchadmin set <min> <max> &7- 设置汇率随机区间
+    &f/exchadmin info &7- 查看当前汇率与区间
+    &f/exchadmin reroll &7- 立即重新随机今日汇率
+    &f/exchadmin setrate <rate> &7- 直接设定今日汇率
+    &f/exchadmin reload &7- 重载配置
+  gui:
+    main-title: "金币点券兑换"
+    history-title: "历史汇率"
+    anvil-title: "输入要兑换的点券数量"
+    exchange-item-name: "&a金币 &8⇄ &b点券"
+    exchange-item-lore:
+      - "&7点击选择兑换方向"
+    coin-to-point-item-name: "&a金币 → 点券"
+    coin-to-point-item-lore:
+      - "&7汇率 &8» &6{rate} 金币 = 1 点券"
+      - "&7无手续费"
+      - ""
+      - "&e点击后输入要兑换的点券数量"
+    point-to-coin-item-name: "&b点券 → 金币"
+    point-to-coin-item-lore:
+      - "&7汇率 &8» &61 点券 = {rate} 金币"
+      - "&7手续费 &c{fee}%"
+      - ""
+      - "&e点击后输入要兑换的点券数量"
+  admin-set: "&a汇率区间已更新为 &e{min} ~ {max}&a，将在明天生效（或 /exchadmin reroll 立即生效）。"
+  admin-setrate: "&a今日汇率已设定为 &e{rate}&a。"
+  admin-reroll: "&a今日汇率已重新随机：&e{rate} &7(区间 {min}~{max})"
+  admin-reload: "&a配置已重载。"
+  admin-usage: "&c用法: /exchadmin set <min> <max> | setrate <rate> | info | reroll | reload"
+  admin-invalid-range: "&c区间无效：需要两个整数，且 0 < min <= max。"
+  admin-invalid-rate: "&c汇率无效：需要大于 0 的整数。"
